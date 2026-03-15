@@ -54,13 +54,13 @@ gui.add(settings, 'spawnOne').name('➕ Add Single Molecule');
 gui.add(settings, 'clear').name('🗑️ Clear All');
 
 const K_COULOMB = 14.4;
-const DAMPING = 0.999; 
+const DAMPING = 0.999;
 const MAX_FORCE = 100.0;
-const CUTOFF = 16.0; 
-const CELL_SIZE = 12.0; 
-const BOND_K = 344.0;       
-const BOND_DIST = 1.43;      
-const BREAK_DISTANCE = 2.5; 
+const CUTOFF = 16.0;
+const CELL_SIZE = 12.0;
+const BOND_K = 344.0;
+const BOND_DIST = 1.43;
+const BREAK_DISTANCE = 2.5;
 
 class Atom {
     constructor(mass, charge, epsilon, sigma, x, y, z, color, symbol) {
@@ -95,7 +95,7 @@ class Atom {
         });
         this.shell = new THREE.LineLoop(shellGeom, shellMat);
         
-        this.mesh.add(this.shell); 
+        this.mesh.add(this.shell);
         this.mesh.position.copy(this.pos);
     }
 }
@@ -105,8 +105,8 @@ class SpatialGrid {
         this.cellSize = cellSize;
         this.cells = new Map();
     }
-    clear() { this.cells.clear(); }
-    getHash(vec) { return `${Math.floor(vec.x / this.cellSize)},${Math.floor(vec.y / this.cellSize)},${Math.floor(vec.z / this.cellSize)}`; }
+    clear() { this.cells.clear();}
+    getHash(vec) { return `${Math.floor(vec.x / this.cellSize)},${Math.floor(vec.y / this.cellSize)},${Math.floor(vec.z / this.cellSize)}`;}
     add(atom) {
         const hash = this.getHash(atom.pos);
         if (!this.cells.has(hash)) this.cells.set(hash, []);
@@ -117,9 +117,9 @@ class SpatialGrid {
         const x0 = Math.floor(atom.pos.x / this.cellSize);
         const y0 = Math.floor(atom.pos.y / this.cellSize);
         const z0 = Math.floor(atom.pos.z / this.cellSize);
-        for (let x = x0 - 1; x <= x0 + 1; x++) {
-            for (let y = y0 - 1; y <= y0 + 1; y++) {
-                for (let z = z0 - 1; z <= z0 + 1; z++) {
+        for (let x = x0 - 1;x <= x0 + 1;x++) {
+            for (let y = y0 - 1;y <= y0 + 1;y++) {
+                for (let z = z0 - 1;z <= z0 + 1;z++) {
                     const cell = this.cells.get(`${x},${y},${z}`);
                     if (cell) neighbors.push(...cell);
                 }
@@ -169,13 +169,13 @@ class PhysicsEngine {
         this.grid = new SpatialGrid(CELL_SIZE);
     }
 
-    addAtom(atom) { this.atoms.push(atom); }
+    addAtom(atom) { this.atoms.push(atom);}
 
     calculateForces() {
         this.grid.clear();
         for (let atom of this.atoms) this.grid.add(atom);
 
-        for (let i = 0; i < this.atoms.length; i++) {
+        for (let i = 0;i < this.atoms.length;i++) {
             const a1 = this.atoms[i];
             if (a1.isDragged) continue;
 
@@ -208,7 +208,7 @@ class PhysicsEngine {
     update() {
         this.calculateForces();
         
-        for (let i = this.bonds.length - 1; i >= 0; i--) {
+        for (let i = this.bonds.length - 1;i >= 0;i--) {
             const b = this.bonds[i];
             b.apply();
             if (!b.active) this.bonds.splice(i, 1);
@@ -359,8 +359,8 @@ function applyUniversalVSEPR(moleculeAtoms, engine) {
         
         const finalAngleRad = (idealAngle - (lonePairs * 2.5)) * (Math.PI / 180);
 
-        for (let i = 0; i < neighbors.length; i++) {
-            for (let j = i + 1; j < neighbors.length; j++) {
+        for (let i = 0;i < neighbors.length;i++) {
+            for (let j = i + 1;j < neighbors.length;j++) {
                 const n1 = neighbors[i];
                 const n2 = neighbors[j];
 
@@ -369,7 +369,7 @@ function applyUniversalVSEPR(moleculeAtoms, engine) {
                 const strutDist = Math.sqrt(d1*d1 + d2*d2 - 2*d1*d2 * Math.cos(finalAngleRad));
 
                 const strut = new Bond(n1, n2, strutDist, BOND_K * 0.8);
-                strut.isStrut = true; 
+                strut.isStrut = true;
                 engine.bonds.push(strut);
             }
         }
@@ -403,7 +403,7 @@ function getVectorsByType(type, count, manualAngle = null) {
     else if (type === "trigonal_planar" || type === "pyramidal") {
         // Для пирамиды чуть опускаем векторы вниз (z = -0.2)
         const z = (type === "pyramidal") ? -0.3 : 0;
-        for (let i = 0; i < count; i++) {
+        for (let i = 0;i < count;i++) {
             const a = (i * 2 * Math.PI) / count;
             vectors.push(new THREE.Vector3(Math.cos(a), Math.sin(a), z).normalize());
         }
@@ -415,7 +415,7 @@ function getVectorsByType(type, count, manualAngle = null) {
             new THREE.Vector3(-Math.sqrt(2/9), Math.sqrt(2/3), -1/3),
             new THREE.Vector3(-Math.sqrt(2/9), -Math.sqrt(2/3), -1/3)
         ];
-        for (let i = 0; i < count; i++) vectors.push(base[i] || new THREE.Vector3().randomDirection());
+        for (let i = 0;i < count;i++) vectors.push(base[i] || new THREE.Vector3().randomDirection());
     }
     
     // Если векторов всё равно мало — добиваем случайными
@@ -438,7 +438,7 @@ function spawnUnit(formula, pos, engine, scene) {
 
     let allAtoms = [];
     parts.forEach(p => {
-        for(let i = 0; i < p.count; i++) allAtoms.push(p.symbol);
+        for(let i = 0;i < p.count;i++) allAtoms.push(p.symbol);
     });
 
     // 1. Одиночный атом
@@ -467,7 +467,7 @@ function spawnUnit(formula, pos, engine, scene) {
     atomsToSpawn.splice(atomsToSpawn.indexOf(centerSymbol), 1);
     const satellites = atomsToSpawn;
 
-    const moleculeAtoms = []; // Создаем массив для атомов ЭТОЙ молекулы
+    const moleculeAtoms = [];// Создаем массив для атомов ЭТОЙ молекулы
 
     // 1. Создаем центральный атом
     const cData = ELEMENT_DATA[centerSymbol];
@@ -510,9 +510,9 @@ function clearSimulation() {
 }
 
 function initLattice(formula, xc, yc, zc, equ) {
-    for (let x = 0; x < xc; x++) {
-        for (let y = 0; y < yc; y++) {
-            for (let z = 0; z < zc; z++) {
+    for (let x = 0;x < xc;x++) {
+        for (let y = 0;y < yc;y++) {
+            for (let z = 0;z < zc;z++) {
                 const pos = new THREE.Vector3(x * equ, y * equ, z * equ);
                 spawnUnit(formula, pos, engine, scene);
             }
@@ -536,7 +536,7 @@ window.addEventListener('mousedown', (e) => {
     if (intersects.length > 0) {
         draggedAtom = intersects[0].object.userData.atom;
         draggedAtom.isDragged = true;
-        draggedAtom.targetPos = draggedAtom.pos.clone(); 
+        draggedAtom.targetPos = draggedAtom.pos.clone();
         controls.enableZoom = false;
 
         const planeNormal = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
@@ -581,7 +581,7 @@ initLattice(settings.formula, settings.gridX, settings.gridY, settings.gridZ, se
 function animate() {
     requestAnimationFrame(animate);
     
-    for(let i=0; i<settings.substeps; i++) engine.update(); 
+    for (let i = 0;i < settings.substeps;i++) engine.update();
     
     engine.atoms.forEach(atom => {
         atom.shell.lookAt(camera.position);
@@ -590,4 +590,5 @@ function animate() {
     controls.update();
     renderer.render(scene, camera);
 }
+
 animate();
