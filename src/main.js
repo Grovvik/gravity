@@ -401,7 +401,6 @@ function getVectorsByType(type, count, manualAngle = null) {
         vectors.push(new THREE.Vector3(-Math.sin(rad/2), Math.cos(rad/2), 0));
     } 
     else if (type === "trigonal_planar" || type === "pyramidal") {
-        // Для пирамиды чуть опускаем векторы вниз (z = -0.2)
         const z = (type === "pyramidal") ? -0.3 : 0;
         for (let i = 0; i < count; i++) {
             const a = (i * 2 * Math.PI) / count;
@@ -418,7 +417,6 @@ function getVectorsByType(type, count, manualAngle = null) {
         for (let i = 0; i < count; i++) vectors.push(base[i] || new THREE.Vector3().randomDirection());
     }
     
-    // Если векторов всё равно мало — добиваем случайными
     while (vectors.length < count) vectors.push(new THREE.Vector3().randomDirection());
     return vectors;
 }
@@ -441,7 +439,6 @@ function spawnUnit(formula, pos, engine, scene) {
         for(let i = 0; i < p.count; i++) allAtoms.push(p.symbol);
     });
 
-    // 1. Одиночный атом
     if (allAtoms.length === 1) {
         const sData = ELEMENT_DATA[allAtoms[0]];
         if(!sData) return;
@@ -451,10 +448,8 @@ function spawnUnit(formula, pos, engine, scene) {
         return;
     }
 
-    // 2. Ищем настройки геометрии для молекулы
     const config = MOLECULE_DATA[formula] || null;
     
-    // Определяем центральный атом (по правилам валентности из конфига ИЛИ тот, которого меньше)
     let centerSymbol;
     if (config) {
         centerSymbol = config.center;
@@ -467,9 +462,8 @@ function spawnUnit(formula, pos, engine, scene) {
     atomsToSpawn.splice(atomsToSpawn.indexOf(centerSymbol), 1);
     const satellites = atomsToSpawn;
 
-    const moleculeAtoms = []; // Создаем массив для атомов ЭТОЙ молекулы
+    const moleculeAtoms = [];
 
-    // 1. Создаем центральный атом
     const cData = ELEMENT_DATA[centerSymbol];
     const centerAtom = new Atom(cData.mass, getEffectiveCharge(cData), cData.eps, cData.sig, pos.x, pos.y, pos.z, cData.color, centerSymbol);
     engine.addAtom(centerAtom);
